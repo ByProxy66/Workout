@@ -210,8 +210,8 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       {id:"dbsp", n:"Dumbbell seated shoulder press", m:"Skuldre", kg:20, r:12, main:true, min:5},
       {id:"smithcp", n:"Smith machine bench press", m:"Bryst", kg:89, r:6, main:true, min:3},
       {id:"mrow", n:"Dumbbell incline bench row", m:"Ryg", kg:null, r:null, lo:8, hi:12},
-      {id:"rope", n:"Cable rope high pulley triceps extension", m:"Triceps", kg:28, r:10},
-      {id:"lat", n:"Dumbbell lateral raise", m:"Sideskuldre", kg:12, r:13}]},
+      {id:"rope", n:"Cable rope high pulley triceps extension", m:"Triceps", kg:28, r:10, lo:10, hi:15},
+      {id:"lat", n:"Dumbbell lateral raise", m:"Sideskuldre", kg:12, r:13, lo:10, hi:15}]},
     {day:2, name:"Tirsdag", cardio:"Efter styrken: 45 min gang på løbebånd, ca. 6 km/t og 5 % stigning", items:[
       {id:"legpress", n:"Leg press machine", m:"Ben, fødderne højt og bredt", kg:125, r:12, main:true, min:5},
       {id:"legcurl", n:"Leg curl", m:"Baglår", kg:null, r:null, lo:10, hi:15}]},
@@ -220,15 +220,15 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       {id:"row", n:"Cable seated row", m:"Ryg, sid oprejst", kg:43.5, r:6, main:true, min:5},
       {id:"pullup", n:"Pull-up (hammer grip) med elastik", m:"Ryg", kg:0, r:10, bw:true},
       {id:"farmer", n:"Farmer's walk", m:"Trapezius, greb og mave. Rank ryg", kg:null, r:null, carry:true},
-      {id:"hammer", n:"Dumbbell hammer curl", m:"Biceps, let og langsomt ned", kg:14, r:10, lo:12, hi:20}]},
+      {id:"hammer", n:"Dumbbell hammer curl", m:"Biceps, let og langsomt ned", kg:14, r:10, lo:12, hi:15}]},
     {day:4, name:"Torsdag", cardio:"Efter styrken: 45 min gang på løbebånd, ca. 6 km/t og 5 % stigning", items:[
       {id:"deadlift", n:"Trap bar deadlift", m:"Høje håndtag til at starte med, neutral ryg", kg:null, r:null, main:true, min:6, care:true},
       {id:"smithsquat", n:"Smith machine squat", m:"Fødderne lidt frem, dybde efter knæene", kg:null, r:null, main:true, min:6, care:true}]},
     {day:5, name:"Fredag", items:[
       {id:"smithinc", n:"Smith machine incline bench press", m:"Øvre bryst", kg:null, r:null, main:true, min:3},
       {id:"machsp", n:"Machine shoulder press", m:"Skuldre", kg:27.5, r:12, main:true, min:3},
-      {id:"pushdown", n:"Cable triceps pushdown (V-bar)", m:"Triceps", kg:35, r:15},
-      {id:"facepull", n:"Cable rope face pull", m:"Bagside skuldre", kg:null, r:null, lo:12, hi:20},
+      {id:"pushdown", n:"Cable triceps pushdown (V-bar)", m:"Triceps", kg:35, r:15, lo:10, hi:15},
+      {id:"facepull", n:"Cable rope face pull", m:"Bagside skuldre", kg:null, r:null, lo:12, hi:15},
       {id:"zottman", n:"Dumbbell Zottman curl", m:"Biceps og underarme, langsomt ned", kg:10, r:12, lo:10, hi:15}]}
   ];
   const DEFAULT = {
@@ -692,7 +692,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   if(!window.claude) setStatus(loadInfo || "Ingen gemte data fundet");
 
   // Versionstjek, kun på GitHub Pages: viser en opdater-knap, når en nyere fil ligger online
-  const VERSION = "2026-12-04-2";
+  const VERSION = "2026-12-04-3";
   function checkUpdate(){
     if(!/github\.io$/.test(location.hostname) || document.getElementById("upd")) return;
     fetch(location.pathname, {cache:"no-store"}).then(r=>r.text()).then(t=>{
