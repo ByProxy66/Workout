@@ -223,7 +223,8 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       {id:"smithinc", n:"Smith machine incline bench press", m:"Øvre bryst", kg:null, r:null, main:true, min:3},
       {id:"machsp", n:"Machine shoulder press", m:"Skuldre", kg:27.5, r:12, main:true, min:3},
       {id:"pushdown", n:"Cable triceps pushdown (V-bar)", m:"Triceps", kg:35, r:15},
-      {id:"facepull", n:"Cable rope face pull", m:"Bagside skuldre", kg:null, r:null, lo:12, hi:20}]}
+      {id:"facepull", n:"Cable rope face pull", m:"Bagside skuldre", kg:null, r:null, lo:12, hi:20},
+      {id:"zottman", n:"Dumbbell Zottman curl", m:"Biceps og underarme, langsomt ned", kg:10, r:12, lo:10, hi:15}]}
   ];
   const DEFAULT = {
     settings:{start:"2026-10-12", akk:4, trans:4, real:2, deload:1},
@@ -371,6 +372,9 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   let dayTab = (()=>{ const d = new Date().getDay(); return d; })();
   let editing = null, testPicked = false;
   function r25(x){ return Math.max(0, Math.round(x/2.5)*2.5); }
+  // Vægttrin pr. maskine, aflæst fra Jefit-loggen: [trin, forskydning]. Smith-stangen giver 39, 41,5, 44 ...
+  const STEPS = {smithcp:[2.5,1.5], smithinc:[2.5,1.5], smithsquat:[2.5,1.5], pulldown:[5,2], row:[5,3.5]};
+  function rnd(id,x){ const [s,o] = STEPS[id]||[2.5,0]; return Math.max(o, Math.round((x-o)/s)*s+o); }
   function kgs(x){ return String(x).replace(".",","); }
   function e1(it){ const b = state.base[it.id]; return e1rm(b.kg, b.r); }
   function rirFor(w){ if(w.n<=1) return 2; if(w.i===0) return 3; if(w.i===w.n-1) return 1; return 2; }
@@ -399,16 +403,16 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     else if(w.p==="trans"){ reps=Math.max(5,it.min); sets="4"; kg=e/(1+(reps+rir)/30); note=`${rir} reps i reserve.`; }
     else if(w.p==="real"){ reps=Math.max(3,it.min); sets="3"; kg=e/(1+(reps+rir)/30); note=`${rir} reps i reserve. Stop sættet, hvis farten falder markant.`; }
     else if(w.p==="deload"){ reps=8; sets="2"; kg=e/(1+(reps+4)/30); note="Let og hurtigt, ca. 4 reps i reserve."; }
-    else { reps=Math.max(3,it.min); sets="Top-sæt"; kg=e/(1+(reps+1)/30); note=`Arbejd op mod ca. ${kgs(r25(kg))} kg × ${reps}–${reps+2}, og log sættet under Testresultater.`;
-      return {t:`${reps}–${reps+2} reps`, note, est:e, wk:r25(kg)}; }
-    return {t:`${sets} × ${reps} @ ${kgs(r25(kg))} kg`, note, est:e, wk:r25(kg)};
+    else { reps=Math.max(3,it.min); sets="Top-sæt"; kg=e/(1+(reps+1)/30); note=`Arbejd op mod ca. ${kgs(rnd(it.id,kg))} kg × ${reps}–${reps+2}, og log sættet under Testresultater.`;
+      return {t:`${reps}–${reps+2} reps`, note, est:e, wk:rnd(it.id,kg)}; }
+    return {t:`${sets} × ${reps} @ ${kgs(rnd(it.id,kg))} kg`, note, est:e, wk:rnd(it.id,kg)};
   }
 
-  function warm(kg,p){
+  function warm(kg,p,id){
     const steps = (p==="akk" || p==="deload") ? [[.6,8]] : p==="trans" ? [[.5,8],[.7,4]] : [[.5,8],[.7,4],[.85,2]];
     if(!steps.length) return "Ikke nødvendig, første sæt er let nok.";
     const words = steps.length===1 ? ["1 sæt"] : steps.length===2 ? ["først","så"] : ["først","så","til sidst"];
-    return steps.map(([f,r],i)=>`${words[i]} ${kgs(r25(kg*f))} kg × ${r} reps`).join(", ") + ". Derefter arbejdssættene.";
+    return steps.map(([f,r],i)=>`${words[i]} ${kgs(rnd(id,kg*f))} kg × ${r} reps`).join(", ") + ". Derefter arbejdssættene.";
   }
 
   function renderDay(plan, ti){
@@ -435,7 +439,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       return `<li>
         <div class="exhead"><span class="exname">${esc(it.n)}<small>${esc(it.m)}</small></span><span class="target">${t.t}</span></div>
         <div class="exmeta"><span><span class="tag${it.main?' main':''}">${it.main?'Følger fasen':'Fast interval'}</span>${t.note}</span></div>
-        ${t.wk?`<div class="exmeta"><span>Opvarmning: ${warm(t.wk,w.p)}</span></div>`:""}
+        ${t.wk?`<div class="exmeta"><span>Opvarmning: ${warm(t.wk,w.p,it.id)}</span></div>`:""}
         <div class="exmeta"><span>${last}${t.est?`, est. 1RM ${kgs(t.est.toFixed(1))} kg`:""}</span><button class="link" data-edit="${it.id}">${ed?'Luk':'Opdater'}</button></div>
         ${ed?`<div class="edit">
           ${it.bw?'':`<label>Kg<input type="number" inputmode="decimal" step="0.5" min="0" id="eKg" value="${b.kg??''}"></label>`}
@@ -586,7 +590,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     "cable rope high pulley tricep extension":"rope", "dumbbell lateral raise":"lat",
     "dumbbell incline bench row":"mrow", "machine leg press":"legpress",
     "cable lat pulldown (wide grip)":"pulldown", "cable seated row":"row",
-    "pull-up (hammer grip)":"pullup", "dumbbell hammer curl":"hammer",
+    "pull-up (hammer grip)":"pullup", "dumbbell hammer curl":"hammer", "dumbbell zottman curl":"zottman",
     "smith machine incline bench press":"smithinc", "machine shoulder press":"machsp",
     "cable tricep pushdown (v-bar)":"pushdown", "cable rope face pull":"facepull"
   };
@@ -623,7 +627,9 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     const head = rows.shift() || [];
     const iN = head.indexOf("ename"), iD = head.indexOf("mydate"), iL = head.indexOf("logs");
     if(iN<0 || iD<0 || iL<0) throw new Error("columns");
-    const cutoff = todayISO(-60), latest = {}, unknown = new Set();
+    const cutoff = todayISO(-60), latest = {}, unknown = new Set(), found = {};
+    const isoOf = x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`;
+    const testWeeks = buildPlan().filter(w=>w.p==="test").map(w=>[isoOf(w.date), isoOf(addDays(w.date,6))]);
     rows.forEach(r=>{
       const name = (r[iN]||"").trim(), d = r[iD]||"";
       if(d < cutoff) return;
@@ -637,8 +643,18 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       else if(ITEMS[id].carry){ const w = sets.filter(x=>x.kg>0); if(!w.length) return; best = w.reduce((a,b)=>b.kg>a.kg?b:a); }
       else { const w = sets.filter(x=>x.kg>0); if(!w.length) return; best = w.reduce((a,b)=>e1rm(b.kg,b.r)>e1rm(a.kg,a.r)?b:a); }
       const v = {d, kg: bw ? 0 : Math.round(best.kg*2)/2, r: best.r};
+      if(ITEMS[id].main && !bw && testWeeks.some(([a,z])=>d>=a && d<=z)){
+        const k = id+"|"+d, o = found[k];
+        if(!o || e1rm(v.kg,v.r)>e1rm(o.kg,o.r)) found[k] = {lift:id, kg:v.kg, reps:v.r, date:d};
+      }
       const cur = latest[id];
       if(!cur || d>cur.d || (d===cur.d && (bw ? v.r>cur.r : e1rm(v.kg,v.r)>e1rm(cur.kg,cur.r)))) latest[id] = v;
+    });
+    const addedTests = [];
+    Object.values(found).forEach(t=>{
+      if(state.tests.some(x=>x.lift===t.lift && x.date===t.date)) return;
+      state.tests.push(Object.assign({id:(Date.now()+Math.random()).toString(36)}, t));
+      addedTests.push(`${esc(ITEMS[t.lift].n)}: ${kgs(t.kg)} kg × ${t.reps}`);
     });
     const changed = [], kept = [];
     Object.entries(latest).forEach(([id,v])=>{
@@ -649,6 +665,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
       changed.push(`${esc(ITEMS[id].n)}: ${ITEMS[id].bw ? v.r+" reps" : ITEMS[id].carry ? kgs(v.kg)+" kg pr. hånd" : kgs(v.kg)+" kg × "+v.r} (${fmt(parseDate(v.d))})`);
     });
     let out = changed.length ? `<b>Opdateret ud fra Jefit:</b><br>${changed.join("<br>")}` : "Ingen nye sæt i filen. Dine tal var allerede opdaterede.";
+    if(addedTests.length) out += `<br><br><b>Fra testugen, lagt i Testresultater:</b><br>${addedTests.join("<br>")}`;
     if(kept.length) out += `<br><br>Beholdt, fordi du har gemt nyere tal her: ${kept.map(esc).join(", ")}.`;
     if(unknown.size) out += `<br><br>Ikke genkendt fra de seneste 60 dage: ${[...unknown].map(esc).join(", ")}.`;
     return out;
@@ -688,7 +705,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   if(!window.claude) setStatus(loadInfo || "Ingen gemte data fundet");
 
   // Versionstjek, kun på GitHub Pages: viser en opdater-knap, når en nyere fil ligger online
-  const VERSION = "2026-10-29-10";
+  const VERSION = "2026-12-04-1";
   function checkUpdate(){
     if(!/github\.io$/.test(location.hostname) || document.getElementById("upd")) return;
     fetch(location.pathname, {cache:"no-store"}).then(r=>r.text()).then(t=>{
