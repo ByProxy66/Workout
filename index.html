@@ -116,6 +116,16 @@ ul.ex li{padding:12px 0;border-bottom:1px solid var(--line)}
 .msg{color:var(--real);font-size:.92rem;margin-top:8px;min-height:1em}
 .rest{padding:20px;border:1.5px dashed var(--line);border-radius:10px;color:var(--muted)}
 
+/* Jefit card */
+.jefit{margin-top:16px;padding:14px 16px;background:var(--surface);border-radius:12px}
+.jefit p{font-size:.92rem;margin:6px 0 10px}
+.jhead{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.jhead .muted{font-size:.85rem}
+.filebtn{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
+.filebtn:focus-within{outline:3px solid var(--focus);outline-offset:2px}
+.filebtn input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.jefit .msg{margin:10px 0 0;min-height:0}
+
 /* Settings */
 details{margin-top:44px;background:var(--surface);border-radius:12px;padding:4px 18px}
 summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:1.35rem;font-weight:600;padding:12px 0}
@@ -144,10 +154,17 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
 
   <section class="hero" id="hero" aria-live="polite"></section>
 
+  <section class="jefit">
+    <div class="jhead"><b>Hent fra Jefit</b><span class="muted" id="jLast"></span></div>
+    <p class="muted">Log alt i Jefit. Eksportér på jefit.com under Settings, Data Controls og Export Data, og vælg filen her. Så opdateres vægtene, og testresultater lægges ind af sig selv.</p>
+    <label class="filebtn">Vælg Jefit-fil<input type="file" id="jFile" accept=".csv,text/csv,text/plain"></label>
+    <p class="msg" id="jMsg" role="status" style="color:var(--muted)"></p>
+  </section>
+
   <h2>Dagens træning</h2>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div id="day"></div>
-  <p class="muted" style="font-size:.92rem;margin-top:12px">Vægtene er forslag, regnet ud fra dit seneste sæt og fasen. Rund til nærmeste vægt, maskinen eller håndvægtene har, og juster efter dagsform. Tunge basisøvelser følger fasen, isolationsøvelserne bliver i deres rep-interval hele året.</p>
+  <p class="muted" style="font-size:.92rem;margin-top:12px">Vægtene er forslag, regnet ud fra dit seneste sæt og fasen. Vægtene er rundet til trin, maskinerne har. Juster efter dagsform. Tunge basisøvelser følger fasen, isolationsøvelserne bliver i deres rep-interval hele året.</p>
 
   <h2>Året</h2>
   <div class="legend" id="legend"></div>
@@ -158,14 +175,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   <ol class="phases" id="phases"></ol>
 
   <h2>Testresultater</h2>
-  <p class="muted">Log dit tungeste sæt i testugen. Estimeret 1RM regnes ud med Epleys formel, så du ikke behøver at tage en ægte maks. En test opdaterer også øvelsens udgangspunkt i programmet. Listen viser basisøvelserne, grupperet efter dag, og starter på den dag, du har valgt under Dagens træning. Isolationsøvelser testes ikke, de styres af rep-intervallet.</p>
-  <div class="form">
-    <label>Øvelse<select id="tLift"></select></label>
-    <label>Kg<input id="tKg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="100"></label>
-    <label>Reps<input id="tReps" type="number" inputmode="numeric" min="1" max="12" step="1" placeholder="3"></label>
-    <button class="btn" id="tAdd">Gem test</button>
-  </div>
-  <p class="msg" id="tMsg" role="status"></p>
+  <p class="muted">Dit tungeste sæt fra hver testuge, hentet fra Jefit. Estimeret 1RM er regnet ud med Epleys formel.</p>
   <div id="tests"></div>
 
   <details id="settings">
@@ -181,11 +191,6 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     <div id="updBox">
       <p class="why" style="margin-top:8px"><b>Opdatering.</b> Du kører version <span id="verTxt"></span>. Tryk her, hvis du har lagt en ny fil på GitHub. Dine data bliver liggende.</p>
       <div class="set"><button class="btn" id="forceUpd" type="button">Hent nyeste version</button></div>
-    </div>
-    <p class="why" style="margin-top:8px"><b>Hent fra Jefit.</b> Eksportér dine data på jefit.com under Settings, Data Controls og Export Data, og vælg filen her. Værktøjet finder dit seneste og tungeste sæt for hver øvelse. Brug filen direkte, uden at åbne den i et regneark først.</p>
-    <div class="set">
-      <label class="wide">Jefit-fil (.csv)<input type="file" id="jFile" accept=".csv,text/csv,text/plain"></label>
-      <p class="msg wide" id="jMsg" role="status" style="color:var(--muted)"></p>
     </div>
     <p class="why" style="margin-top:8px"><b>Flyt data mellem enheder.</b> Kopiér dine data her, og sæt dem ind i feltet på den anden enhed eller den anden udgave af værktøjet.</p>
     <div class="set">
@@ -238,7 +243,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     trans:{name:"Styrke", c:"var(--trans)", sets:"3–5 sæt × 4–6 reps", load:"ca. 75–85 % af 1RM", rpe:"RPE 7–8, 2–3 reps i reserve", focus:"Den nye muskelmasse omsættes til styrke. Tungere hver uge, og assistanceøvelserne går fra 4 til 3 sæt."},
     real:{name:"Tungt", c:"var(--real)", sets:"3–4 sæt × 2–4 reps", load:"ca. 85–90 % af 1RM", rpe:"RPE 8, 2 reps i reserve", focus:"Tungt og lav volumen. Tunge treere frem for singler skåner led og sener."},
     deload:{name:"Deload", c:"var(--deload)", sets:"Halvdelen af sættene, samme reps", load:"ca. 60 % af 1RM", rpe:"RPE 5–6, let og hurtigt", focus:"Samme øvelser, halv volumen. Her henter kroppen de sidste ugers træning hjem."},
-    test:{name:"Testuge", c:"var(--test)", sets:"Arbejd op til et tungt sæt à 3–5 reps", load:"Ud fra dagsform", rpe:"RPE 9, stop før teknikken knækker", focus:"Test hovedløftene og log resultatet under Testresultater. Resten af ugen holdes let."}
+    test:{name:"Testuge", c:"var(--test)", sets:"Arbejd op til et tungt sæt à 3–5 reps", load:"Ud fra dagsform", rpe:"RPE 9, stop før teknikken knækker", focus:"Test hovedløftene, log det i Jefit, og hent filen bagefter. Resten af ugen holdes let."}
   };
   const LIFT_COLORS = ["var(--akk)","var(--real)","var(--test)","var(--trans)","var(--muted)","var(--ink)","#8A6BB0","#2F8F8F"];
 
@@ -329,6 +334,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     renderGrid(plan, ti);
     renderPhases(plan, ti);
     renderTests();
+    showLast();
   }
 
   function renderHero(plan, ti){
@@ -403,7 +409,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     else if(w.p==="trans"){ reps=Math.max(5,it.min); sets="4"; kg=e/(1+(reps+rir)/30); note=`${rir} reps i reserve.`; }
     else if(w.p==="real"){ reps=Math.max(3,it.min); sets="3"; kg=e/(1+(reps+rir)/30); note=`${rir} reps i reserve. Stop sættet, hvis farten falder markant.`; }
     else if(w.p==="deload"){ reps=8; sets="2"; kg=e/(1+(reps+4)/30); note="Let og hurtigt, ca. 4 reps i reserve."; }
-    else { reps=Math.max(3,it.min); sets="Top-sæt"; kg=e/(1+(reps+1)/30); note=`Arbejd op mod ca. ${kgs(rnd(it.id,kg))} kg × ${reps}–${reps+2}, og log sættet under Testresultater.`;
+    else { reps=Math.max(3,it.min); sets="Top-sæt"; kg=e/(1+(reps+1)/30); note=`Arbejd op mod ca. ${kgs(rnd(it.id,kg))} kg × ${reps}–${reps+2}, og log sættet i Jefit.`;
       return {t:`${reps}–${reps+2} reps`, note, est:e, wk:rnd(it.id,kg)}; }
     return {t:`${sets} × ${reps} @ ${kgs(rnd(it.id,kg))} kg`, note, est:e, wk:rnd(it.id,kg)};
   }
@@ -493,16 +499,10 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   function e1rm(kg,reps){ return reps===1 ? kg : kg*(1+reps/30); }
 
   function renderTests(){
-    const sel = document.getElementById("tLift");
-    const prev = sel.value;
-    sel.innerHTML = PROGRAM.filter(d=>d.items.some(i=>i.main && !i.same)).map(d=>`<optgroup label="${d.name}">${d.items.filter(i=>i.main && !i.same).map(it=>`<option value="${it.id}">${esc(it.n)}</option>`).join("")}</optgroup>`).join("");
-    const todayFirst = ((PROGRAM.find(d=>d.day===(dayTab===0?6:dayTab))||{items:[]}).items).find(i=>i.main && !i.same);
-    if(testPicked && ITEMS[prev]) sel.value = prev; else if(todayFirst) sel.value = todayFirst.id;
-    sel.onchange = ()=>{ testPicked = true; };
     const box = document.getElementById("tests");
     const tests = state.tests.slice().sort((a,b)=>a.date<b.date?1:-1);
     if(!tests.length){
-      box.innerHTML = `<div class="empty">Ingen tests endnu. Din første testuge ligger sidst i Blok 1. Log dit tungeste sæt for hvert hovedløft her.</div>`;
+      box.innerHTML = `<div class="empty">Ingen tests endnu. De kommer ind af sig selv, når du henter Jefit-filen efter en testuge.</div>`;
       return;
     }
     const rows = tests.map(t=>`<tr><td>${fmtY(parseDate(t.date))}</td><td>${esc(ITEMS[t.lift]?ITEMS[t.lift].n:t.lift)}</td><td class="num">${t.kg} kg × ${t.reps}</td><td class="num"><b>${e1rm(t.kg,t.reps).toFixed(1)} kg</b></td><td><button class="del" data-id="${t.id}" aria-label="Slet test">Slet</button></td></tr>`).join("");
@@ -544,21 +544,6 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
 
   function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
 
-  // Tests form
-  document.getElementById("tAdd").onclick = ()=>{
-    const kg = parseFloat(document.getElementById("tKg").value.replace(",","."));
-    const reps = parseInt(document.getElementById("tReps").value,10);
-    const lift = document.getElementById("tLift").value;
-    const msg = document.getElementById("tMsg");
-    if(!(kg>0) || !(reps>=1 && reps<=12)){ msg.textContent = "Skriv vægt i kg og et antal reps mellem 1 og 12."; return; }
-    msg.textContent = "";
-    state.base[lift] = {kg, r:reps, d:todayISO()};
-    const d = new Date();
-    const iso = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-    state.tests.push({id:Date.now().toString(36), lift, kg, reps, date:iso});
-    document.getElementById("tKg").value = ""; document.getElementById("tReps").value = "";
-    save(); render();
-  };
 
   // Settings
   function fillSettings(){
@@ -670,12 +655,14 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     if(unknown.size) out += `<br><br>Ikke genkendt fra de seneste 60 dage: ${[...unknown].map(esc).join(", ")}.`;
     return out;
   }
+  function showLast(){ const l = state.settings.lastImport; document.getElementById("jLast").textContent = l ? "Senest hentet " + fmt(parseDate(l)) : "Ikke hentet endnu"; }
+  showLast();
   document.getElementById("jFile").onchange = ev=>{
     const file = ev.target.files && ev.target.files[0], m = document.getElementById("jMsg");
     if(!file) return;
     const rd = new FileReader();
     rd.onload = ()=>{
-      try{ m.innerHTML = importJefit(String(rd.result)); save(); render(); }
+      try{ m.innerHTML = importJefit(String(rd.result)); state.settings.lastImport = todayISO(); save(); render(); showLast(); }
       catch(err){ m.textContent = "Filen kunne ikke læses som en Jefit-eksport. Brug filen direkte fra Jefit, uden at åbne den i et regneark først."; }
       ev.target.value = "";
     };
@@ -705,7 +692,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   if(!window.claude) setStatus(loadInfo || "Ingen gemte data fundet");
 
   // Versionstjek, kun på GitHub Pages: viser en opdater-knap, når en nyere fil ligger online
-  const VERSION = "2026-12-04-1";
+  const VERSION = "2026-12-04-2";
   function checkUpdate(){
     if(!/github\.io$/.test(location.hostname) || document.getElementById("upd")) return;
     fetch(location.pathname, {cache:"no-store"}).then(r=>r.text()).then(t=>{
