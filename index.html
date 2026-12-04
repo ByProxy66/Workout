@@ -379,8 +379,17 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   let editing = null, testPicked = false;
   function r25(x){ return Math.max(0, Math.round(x/2.5)*2.5); }
   // Vægttrin pr. maskine, aflæst fra Jefit-loggen: [trin, forskydning]. Smith-stangen giver 39, 41,5, 44 ...
-  const STEPS = {smithcp:[2.5,1.5], smithinc:[2.5,1.5], smithsquat:[2.5,1.5], pulldown:[5,2], row:[5,3.5]};
-  function rnd(id,x){ const [s,o] = STEPS[id]||[2.5,0]; return Math.max(o, Math.round((x-o)/s)*s+o); }
+  const STEPS = {smithcp:[2.5,1.5], smithinc:[2.5,1.5], smithsquat:[2.5,1.5], pulldown:[10,7], row:[5,3.5]};
+  // Opvarmning bruger grovere trin, som du selv gør: Smith 39, 49, 59 ..., trap bar i 10 kg
+  const WARM = {smithcp:[10,9], smithinc:[10,9], smithsquat:[10,9], deadlift:[10,0]};
+  // Håndvægte, du har brugt i centret
+  const DBRACK = [10,12,14,15,16,20,22.5,24,26,28,30,32,32.5,35];
+  const DBIDS = new Set(["dbsp","lat","mrow","hammer","zottman","farmer"]);
+  function rnd(id,x,warm){
+    if(DBIDS.has(id)) return DBRACK.reduce((a,b)=>Math.abs(b-x)<Math.abs(a-x)?b:a);
+    const [s,o] = (warm && WARM[id]) || STEPS[id] || [2.5,0];
+    return Math.max(o, Math.round((x-o)/s)*s+o);
+  }
   function kgs(x){ return String(x).replace(".",","); }
   function e1(it){ const b = state.base[it.id]; return e1rm(b.kg, b.r); }
   function rirFor(w){ if(w.n<=1) return 2; if(w.i===0) return 3; if(w.i===w.n-1) return 1; return 2; }
@@ -418,7 +427,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
     const steps = (p==="akk" || p==="deload") ? [[.6,8]] : p==="trans" ? [[.5,8],[.7,4]] : [[.5,8],[.7,4],[.85,2]];
     if(!steps.length) return "Ikke nødvendig, første sæt er let nok.";
     const words = steps.length===1 ? ["1 sæt"] : steps.length===2 ? ["først","så"] : ["først","så","til sidst"];
-    return steps.map(([f,r],i)=>`${words[i]} ${kgs(rnd(id,kg*f))} kg × ${r} reps`).join(", ") + ". Derefter arbejdssættene.";
+    return steps.map(([f,r],i)=>`${words[i]} ${kgs(rnd(id,kg*f,true))} kg × ${r} reps`).join(", ") + ". Derefter arbejdssættene.";
   }
 
   function renderDay(plan, ti){
@@ -692,7 +701,7 @@ summary{cursor:pointer;font-family:"Barlow Condensed","Arial Narrow",sans-serif;
   if(!window.claude) setStatus(loadInfo || "Ingen gemte data fundet");
 
   // Versionstjek, kun på GitHub Pages: viser en opdater-knap, når en nyere fil ligger online
-  const VERSION = "2026-12-04-3";
+  const VERSION = "2026-12-04-4";
   function checkUpdate(){
     if(!/github\.io$/.test(location.hostname) || document.getElementById("upd")) return;
     fetch(location.pathname, {cache:"no-store"}).then(r=>r.text()).then(t=>{
